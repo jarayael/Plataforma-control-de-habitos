@@ -2,7 +2,8 @@ import { useId } from "react";
 import { ICONOS } from "@/lib/pines";
 import type { Animo, Tono } from "@/lib/tipos";
 
-export type Pose = "asomada" | "cajita" | "nota" | "pin" | "durmiendo";
+/** "patitas" son solo las patas, para el borde de una tarjeta. */
+export type Pose = "asomada" | "patitas" | "cajita" | "nota" | "pin" | "durmiendo";
 
 interface Props {
   pose: Pose;
@@ -138,6 +139,15 @@ export function Nubi({ pose, mood = "normal", tono = "atardecer", className }: P
           <g clipPath={`url(#${asomo})`}>{cuerpo}</g>
           {patita(28, 63)}
           {patita(72, 63)}
+        </svg>
+      );
+    case "patitas":
+      return (
+        <svg width="70" height="18" viewBox="0 0 70 18" aria-hidden="true" className={className}>
+          <g fill={c.paw} stroke={INK} strokeWidth="2">
+            <circle cx="9" cy="9" r="7.5" />
+            <circle cx="61" cy="9" r="7.5" />
+          </g>
         </svg>
       );
     case "cajita":

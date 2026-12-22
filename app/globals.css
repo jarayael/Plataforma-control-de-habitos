@@ -80,3 +80,108 @@
   filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff)
     drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff);
 }
+
+/*
+ * Celebración (sección 11 de la guía). Los keyframes solo definen de dónde
+ * viene cada pieza: su lugar final es el normal, así que sin animación se ve
+ * todo igual.
+ */
+@layer components {
+  .cl {
+    animation-duration: 0.6s;
+    animation-fill-mode: backwards;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .cl-card {
+    animation-name: cl-card;
+  }
+  .cl-pop {
+    animation-name: cl-pop;
+    animation-delay: 0.25s;
+    animation-duration: 0.7s;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .cl-star {
+    animation-name: cl-star;
+    animation-duration: 0.4s;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .cl-out {
+    animation-name: cl-out;
+    animation-duration: 0.8s;
+  }
+  .cl-rays {
+    animation-name: cl-rays;
+    animation-delay: 0.2s;
+    animation-duration: 1.4s;
+  }
+  .cl-rain {
+    animation-name: cl-rain;
+    animation-duration: 1.5s;
+  }
+  .cl-nubi {
+    animation-name: cl-nubi;
+    animation-delay: 0.8s;
+    animation-duration: 0.5s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cl {
+      animation: none;
+    }
+  }
+}
+
+@keyframes cl-card {
+  from {
+    transform: translateY(28px) scale(0.94);
+    opacity: 0;
+  }
+}
+@keyframes cl-pop {
+  0% {
+    transform: scale(0) rotate(-30deg);
+  }
+  60% {
+    transform: scale(1.14) rotate(6deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes cl-star {
+  0% {
+    transform: scale(0);
+  }
+  65% {
+    transform: scale(1.5);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes cl-out {
+  from {
+    transform: translateX(40px) scale(0);
+    opacity: 0;
+  }
+}
+@keyframes cl-rays {
+  from {
+    transform: rotate(-70deg) scale(0.2);
+    opacity: 0;
+  }
+}
+@keyframes cl-rain {
+  from {
+    transform: translateY(-360px);
+    opacity: 0;
+  }
+}
+@keyframes cl-nubi {
+  from {
+    transform: translateY(60px);
+  }
+}

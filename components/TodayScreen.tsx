@@ -5,12 +5,12 @@ import { useHabits } from "@/hooks/useHabits";
 import { animoNubi } from "@/lib/mensajes";
 import type { Pin } from "@/lib/tipos";
 import { ANCHO } from "./AppShell";
+import { Celebration } from "./Celebration";
 import { DailyNote } from "./DailyNote";
 import { DailyPinCard } from "./DailyPinCard";
 import { Greeting } from "./Greeting";
 import { HabitModal } from "./HabitModal";
 import { Heatmap } from "./Heatmap";
-import { PinModal } from "./PinModal";
 import { ProgressCard } from "./ProgressCard";
 import { RecentPins } from "./RecentPins";
 import { TodayPanel } from "./TodayPanel";
@@ -24,6 +24,8 @@ export function TodayScreen() {
     agregar,
     eliminar,
     escribirNota,
+    alternarPin,
+    estadoDePin,
   } = useHabits();
   const [modalAbierto, setModalAbierto] = useState(false);
   const [corrigiendo, setCorrigiendo] = useState<string | null>(null);
@@ -87,9 +89,12 @@ export function TodayScreen() {
         />
       )}
       {pinesGanados.length > 0 && (
-        <PinModal
+        <Celebration
           key={pinesGanados[0].id}
           pin={pinesGanados[0]}
+          estado={estadoDePin(pinesGanados[0])}
+          prefs={vista.prefs}
+          onPrender={alternarPin}
           onCerrar={() => setPinesGanados((pines) => pines.slice(1))}
         />
       )}

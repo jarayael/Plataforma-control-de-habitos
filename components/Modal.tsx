@@ -1,14 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, type ReactNode } from "react";
-
-interface Props {
-  /** id del título, para lectores de pantalla. */
-  titulo: string;
-  onCerrar: () => void;
-  className?: string;
-  children: ReactNode;
-}
+import { useLayoutEffect, useRef, type ReactNode, type SyntheticEvent } from "react";
 
 /** Forma base de los botones de los modales. */
 export const PILDORA =
@@ -41,8 +33,11 @@ export function CabeceraModal({
   );
 }
 
-/** <dialog> nativo: trae foco atrapado, Escape y devolución del foco. */
-export function Modal({ titulo, onCerrar, className = "", children }: Props) {
+/**
+ * Props para un <dialog> nativo, que trae foco atrapado, Escape y devolución
+ * del foco. Al abrir enfoca el elemento con data-foco.
+ */
+export function useDialogo(onCerrar: () => void) {
   const ref = useRef<HTMLDialogElement>(null);
 
   // Layout effect: al cerrar, close() corre antes de quitar el nodo y devuelve el foco.
@@ -54,14 +49,29 @@ export function Modal({ titulo, onCerrar, className = "", children }: Props) {
     return () => dialogo?.close();
   }, []);
 
+  return {
+    ref,
+    onCancel(e: SyntheticEvent) {
+      e.preventDefault();
+      onCerrar();
+    },
+  };
+}
+
+interface Props {
+  /** id del título, para lectores de pantalla. */
+  titulo: string;
+  onCerrar: () => void;
+  className?: string;
+  children: ReactNode;
+}
+
+export function Modal({ titulo, onCerrar, className = "", children }: Props) {
+  const dialogo = useDialogo(onCerrar);
   return (
     <dialog
-      ref={ref}
+      {...dialogo}
       aria-labelledby={titulo}
-      onCancel={(e) => {
-        e.preventDefault();
-        onCerrar();
-      }}
       onMouseDown={(e) => {
         // El contenido cubre el diálogo: un clic directo en él es en el fondo.
         if (e.target === e.currentTarget) onCerrar();

@@ -5,7 +5,9 @@ import { cargar, CLAVE, guardar, interpretar } from "@/lib/almacen";
 import {
   alternarEnChaqueta,
   cambiarModelo,
+  estadoEnChaqueta,
   pinesPuestos,
+  type EstadoPin,
 } from "@/lib/chaqueta";
 import { coleccion, masCercanos } from "@/lib/coleccion";
 import {
@@ -157,6 +159,9 @@ const acciones = {
     const r = abrirCajita(estado.datos, estado.hoy);
     actualizar(r.datos);
     return r.pinesGanados;
+  },
+  estadoDePin(pin: Pin): EstadoPin {
+    return estado ? estadoEnChaqueta(estado.datos, pin) : "puesto";
   },
   /** Prende el pin o, si ya va puesto, lo quita. */
   alternarPin(pinId: string) {
