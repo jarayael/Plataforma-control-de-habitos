@@ -1,0 +1,178 @@
+"use client";
+
+import { useMemo, useSyncExternalStore } from "react";
+import { cargar, CLAVE, guardar, interpretar } from "@/lib/almacen";
+import {
+  abrirCajita,
+  agregarHabito,
+  alternarHabito,
+  cajitaAbierta,
+  eliminarHabito,
+  guardarNota,
+  hechosEn,
+  pinesRecientes,
+  type NuevoHabito,
+} from "@/lib/datos";
+import { aFecha } from "@/lib/fechas";
+import { heatmap } from "@/lib/heatmap";
+import {
+  calcularRacha,
+  fechasDe,
+  MATERIAL_POR_HITO,
+  proximoHito,
+  semana,
+} from "@/lib/racha";
+import type { Datos, Fecha, Habito, Hito, Material, Pin } from "@/lib/tipos";
+
+interface Estado {
+  datos: Datos;
+  hoy: Fecha;
+  hora: number;
+}
+
+/** Un hábito con todo lo que necesita su fila. */
+export interface HabitoDeHoy extends Habito {
+  hecho: boolean;
+  racha: number;
+  semana: boolean[];
+  /** null si la racha ya pasó todos los hitos. */
+  proximoHito: Hito | null;
+  materialProximo: Material;
+}
+
+/*
+ * Almacén externo: el servidor y la hidratación ven null, y localStorage se lee
+ * recién al suscribirse (después de montar).
+ */
+let estado: Estado | null = null;
+const oyentes = new Set<() => void>();
+
+function publicar(nuevo: Estado) {
+  estado = nuevo;
+  oyentes.forEach((avisar) => avisar());
+}
+
+/** Mantiene la fecha y el saludo al día si la pestaña queda abierta. */
+function actualizarReloj() {
+  if (!estado) return;
+  const ahora = new Date();
+  const hoy = aFecha(ahora);
+  const hora = ahora.getHours();
+  if (hoy !== estado.hoy || hora !== estado.hora)
+    publicar({ ...estado, hoy, hora });
+}
+
+/** Cambios hechos en otra pestaña. */
+function alCambiarAlmacen(e: StorageEvent) {
+  if (e.key !== CLAVE || !e.newValue || !estado) return;
+  const datos = interpretar(e.newValue);
+  if (datos) publicar({ ...estado, datos });
+}
+
+let reloj: ReturnType<typeof setInterval> | undefined;
+
+function suscribir(avisar: () => void) {
+  oyentes.add(avisar);
+  if (oyentes.size === 1) {
+    if (!estado) {
+      const ahora = new Date();
+      const hoy = aFecha(ahora);
+      publicar({
+        datos: cargar(window.localStorage, hoy),
+        hoy,
+        hora: ahora.getHours(),
+      });
+    }
+    reloj = setInterval(actualizarReloj, 30_000);
+    document.addEventListener("visibilitychange", actualizarReloj);
+    window.addEventListener("storage", alCambiarAlmacen);
+  }
+  return () => {
+    oyentes.delete(avisar);
+    if (oyentes.size === 0) {
+      clearInterval(reloj);
+      document.removeEventListener("visibilitychange", actualizarReloj);
+      window.removeEventListener("storage", alCambiarAlmacen);
+    }
+  };
+}
+
+function actualizar(datos: Datos) {
+  if (!estado || datos === estado.datos) return;
+  guardar(window.localStorage, datos);
+  publicar({ ...estado, datos });
+}
+
+/** randomUUID no existe fuera de https/localhost (p. ej. al probar en el celular). */
+function nuevoId(): string {
+  return (
+    globalThis.crypto?.randomUUID?.() ??
+    `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+  );
+}
+
+const acciones = {
+  /** Devuelve el pin ganado, si lo hay. */
+  alternar(id: string): Pin | null {
+    if (!estado) return null;
+    const { datos, pinGanado } = alternarHabito(estado.datos, id, estado.hoy);
+    actualizar(datos);
+    return pinGanado;
+  },
+  abrirCajita(): Pin | null {
+    if (!estado) return null;
+    const { datos, pinGanado } = abrirCajita(estado.datos, estado.hoy);
+    actualizar(datos);
+    return pinGanado;
+  },
+  agregar(nuevo: NuevoHabito) {
+    if (estado)
+      actualizar(agregarHabito(estado.datos, nuevo, nuevoId(), estado.hoy));
+  },
+  eliminar(id: string) {
+    if (estado) actualizar(eliminarHabito(estado.datos, id));
+  },
+  escribirNota(texto: string) {
+    if (estado) actualizar(guardarNota(estado.datos, estado.hoy, texto));
+  },
+};
+
+function vistaDe({ datos, hoy, hora }: Estado) {
+  const hechosHoy = hechosEn(datos.registros, hoy);
+  const habitos: HabitoDeHoy[] = datos.habitos.map((h) => {
+    const fechas = fechasDe(datos.registros, h.id);
+    const racha = calcularRacha(fechas, hoy);
+    const hito = proximoHito(racha);
+    return {
+      ...h,
+      hecho: hechosHoy.has(h.id),
+      racha,
+      semana: semana(fechas, hoy),
+      proximoHito: hito,
+      materialProximo: MATERIAL_POR_HITO[hito ?? 30],
+    };
+  });
+  return {
+    hoy,
+    hora,
+    habitos,
+    hechos: habitos.filter((h) => h.hecho).length,
+    total: habitos.length,
+    celdas: heatmap(datos.habitos, datos.registros, hoy),
+    recientes: pinesRecientes(datos.pines),
+    cajitaAbierta: cajitaAbierta(datos, hoy),
+    nota: datos.notas[hoy] ?? "",
+    prefs: datos.prefs,
+  };
+}
+
+/** `vista` es null hasta que se leen los datos del navegador. */
+export function useHabits() {
+  const actual = useSyncExternalStore(
+    suscribir,
+    () => estado,
+    () => null,
+  );
+  const vista = useMemo(() => (actual ? vistaDe(actual) : null), [actual]);
+  return { vista, ...acciones };
+}
