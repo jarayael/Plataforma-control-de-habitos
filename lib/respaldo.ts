@@ -1,9 +1,11 @@
+import { chaquetaVacia, ESPACIOS, ordenarChaqueta } from "./chaqueta";
 import { CATEGORIAS, ICONOS, NIVELES } from "./pines";
 import { aFecha } from "./fechas";
-import { migrarMaterial } from "./migracion";
+import { chaquetaInicial, migrarMaterial } from "./migracion";
 import { HITOS } from "./racha";
 import type {
   Categoria,
+  Chaqueta,
   Datos,
   Fecha,
   Habito,
@@ -11,6 +13,7 @@ import type {
   Icono,
   IconoHabito,
   Material,
+  ModeloChaqueta,
   Pin,
   Prefs,
   Registro,
@@ -18,7 +21,7 @@ import type {
 } from "./tipos";
 
 const APP = "pinbox";
-/** La 2 trae los materiales nuevos; la 1 se migra al leerla. */
+/** La 2 trae los materiales nuevos y la chaqueta; la 1 se migra al leerla. */
 const VERSION = 2;
 const VERSIONES_LEGIBLES: unknown[] = [1, VERSION];
 
@@ -43,9 +46,16 @@ export function nombreRespaldo(hoy: Fecha): string {
   return `pinbox-respaldo-${hoy}.json`;
 }
 
-/** Sin hábitos, registros, pines ni notas; conserva las preferencias. */
-export function datosVacios(prefs: Prefs): Datos {
-  return { habitos: [], registros: [], pines: [], notas: {}, prefs };
+/** Sin hábitos, pines ni notas; conserva preferencias y modelo de chaqueta. */
+export function datosVacios({ prefs, chaqueta }: Datos): Datos {
+  return {
+    habitos: [],
+    registros: [],
+    pines: [],
+    chaqueta: chaquetaVacia(chaqueta.modelo),
+    notas: {},
+    prefs,
+  };
 }
 
 /*
@@ -140,8 +150,22 @@ function pin(x: unknown): Pin {
     }),
     especial: opcional(p.especial, texto),
     ganadoEn: fecha(p.ganadoEn),
-    enChaqueta: booleano(p.enChaqueta),
   };
+}
+
+const MODELOS_VALIDOS: Record<ModeloChaqueta, true> = {
+  universitaria: true,
+  bomber: true,
+  cortaviento: true,
+};
+
+function chaqueta(x: unknown): Chaqueta {
+  const c = objeto(x);
+  const espacios = lista(c.espacios, (id) =>
+    id === null ? null : textoNoVacio(id),
+  );
+  exigir(espacios.length === ESPACIOS);
+  return { modelo: clave<ModeloChaqueta>(c.modelo, MODELOS_VALIDOS), espacios };
 }
 
 const TONOS: Record<Tono, true> = {
@@ -168,6 +192,7 @@ function datos(x: unknown): Datos {
   const habitos = lista(d.habitos, habito);
   const ids = new Set(habitos.map((h) => h.id));
   exigir(ids.size === habitos.length);
+  const pines = sinRepetir(lista(d.pines, pin), (p) => p.id);
   return {
     habitos,
     // Un registro repetido o de un hábito inexistente alteraría los conteos.
@@ -175,7 +200,14 @@ function datos(x: unknown): Datos {
       lista(d.registros, registro).filter((r) => ids.has(r.habitoId)),
       (r) => `${r.fecha} ${r.habitoId}`,
     ),
-    pines: sinRepetir(lista(d.pines, pin), (p) => p.id),
+    pines,
+    // Los respaldos de la versión 1 no traen chaqueta.
+    chaqueta: ordenarChaqueta(
+      d.chaqueta === undefined
+        ? chaquetaInicial(d.pines as { id: string; enChaqueta?: unknown }[])
+        : chaqueta(d.chaqueta),
+      pines,
+    ),
     notas: Object.fromEntries(
       Object.entries(objeto(d.notas)).map(([f, t]) => [fecha(f), texto(t)]),
     ),

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cargar, guardar } from "./almacen";
+import { cambiarModelo, chaquetaVacia } from "./chaqueta";
 import { agregarHabito, alternarHabito } from "./datos";
 import { datosDeEjemplo } from "./ejemplo";
 import {
@@ -44,7 +45,7 @@ describe("respaldo", () => {
     });
   });
   it("también respalda una cuenta vacía", () => {
-    const vacio = datosVacios(ejemplo.prefs);
+    const vacio = datosVacios(ejemplo);
     expect(datosDe(crearRespaldo(vacio, hoy))).toEqual(vacio);
   });
   it("pone la fecha en el nombre del archivo", () => {
@@ -80,11 +81,18 @@ describe("respaldo", () => {
     ["fecha inexistente", { registros: [{ habitoId: h.id, fecha: "2026-02-31" }] }],
     ["material desconocido", { pines: [{ ...p, hito: undefined, material: "barro" }] }],
     ["hito desconocido", { pines: [{ ...p, hito: 5 }] }],
+    ["chaqueta desconocida", { chaqueta: { ...ejemplo.chaqueta, modelo: "poncho" } }],
+    ["espacios de más", { chaqueta: { ...ejemplo.chaqueta, espacios: Array(9).fill(null) } }],
     ["nota que no es texto", { notas: { [hoy]: 1 } }],
     ["nota sin fecha", { notas: { ayer: "x" } }],
     ["preferencias incompletas", { prefs: {} }],
   ])("rechaza datos con %s", (_, cambios) => {
     expect(leerRespaldo(con(cambios)).ok).toBe(false);
+  });
+
+  it("vacía el espacio de un pin que no viene en el respaldo", () => {
+    const datos = datosDe(con({ pines: ejemplo.pines.slice(0, 2) }));
+    expect(datos.chaqueta.espacios.filter(Boolean)).toHaveLength(2);
   });
 
   it("descarta registros repetidos o sin hábito, y campos ajenos", () => {
@@ -101,14 +109,16 @@ describe("respaldo", () => {
 });
 
 describe("empezar de cero", () => {
-  it("borra todo menos las preferencias y no recarga el ejemplo", () => {
+  it("borra todo menos las preferencias y el modelo de chaqueta, y no recarga el ejemplo", () => {
     const m = new Map<string, string>();
     const almacen = {
       getItem: (k: string) => m.get(k) ?? null,
       setItem: (k: string, v: string) => void m.set(k, v),
     };
-    const vacio = datosVacios(ejemplo.prefs);
+    const vacio = datosVacios(ejemplo);
     expect(vacio.prefs).toEqual(ejemplo.prefs);
+    const bomber = cambiarModelo(ejemplo, "bomber");
+    expect(datosVacios(bomber).chaqueta).toEqual(chaquetaVacia("bomber"));
     guardar(almacen, vacio);
     expect(cargar(almacen, hoy)).toEqual(vacio);
   });

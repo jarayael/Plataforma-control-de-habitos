@@ -17,13 +17,14 @@ const ANTIGUO: Record<number, string> = {
 const base = ejemplo.pines.find((p) => p.hito === 14)!;
 const viejos = {
   ...ejemplo,
+  chaqueta: undefined,
   pines: [
     ...ejemplo.pines,
     { ...base, id: "leer-30", hito: 30 as const },
   ].map((p) => ({
     ...p,
     material: p.hito ? ANTIGUO[p.hito] : p.especial === "madrugador" ? "metal" : "oro",
-    enChaqueta: false,
+    enChaqueta: p.hito === 3,
   })),
 };
 
@@ -62,6 +63,20 @@ describe("migrar", () => {
       ]),
     );
   });
+  it("crea la universitaria con los pines que iban puestos", () => {
+    const { chaqueta, pines } = interpretar(texto)!;
+    const cobres = pines.filter((p) => p.hito === 3).map((p) => p.id);
+    expect(chaqueta).toEqual({
+      modelo: "universitaria",
+      espacios: [...cobres, null, null, null, null],
+    });
+    expect(pines.some((p) => "enChaqueta" in p)).toBe(false);
+  });
+  it("con más de 8 puestos, usa los primeros", () => {
+    const todos = viejos.pines.map((p) => ({ ...p, enChaqueta: true }));
+    const datos = interpretar(JSON.stringify({ ...viejos, pines: todos }))!;
+    expect(datos.chaqueta.espacios).toEqual(todos.slice(0, 8).map((p) => p.id));
+  });
   it("migrar dos veces da lo mismo", () => {
     const una = interpretar(texto)!;
     expect(migrar(una)).toEqual(una);
@@ -75,5 +90,6 @@ describe("migrar", () => {
     expect(lectura.respaldo.datos.pines.map((p) => p.material)).toEqual(
       interpretar(texto)!.pines.map((p) => p.material),
     );
+    expect(lectura.respaldo.datos).toEqual(interpretar(texto));
   });
 });

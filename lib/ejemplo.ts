@@ -1,6 +1,6 @@
 import { sumarDias } from "./fechas";
 import { HITOS, MATERIAL_POR_HITO } from "./racha";
-import type { Datos, Fecha, Habito, Pin, Registro } from "./tipos";
+import type { Datos, Fecha, Habito, Hito, Pin, Registro } from "./tipos";
 
 type Base = Pick<
   Habito,
@@ -45,12 +45,12 @@ function historial(hoy: Fecha): Registro[] {
 /** Datos de la primera visita: el estado que muestra la referencia. */
 export function datosDeEjemplo(hoy: Fecha): Datos {
   const pin = (
-    p: Omit<Pin, "id" | "ganadoEn" | "enChaqueta">,
+    p: Omit<Pin, "id" | "ganadoEn">,
     atras: number,
   ): Pin => {
     const ganadoEn = sumarDias(hoy, -atras);
     const base = p.especial ?? `${p.habitoId}-${p.hito}`;
-    return { ...p, id: `${base}-${ganadoEn}`, ganadoEn, enChaqueta: false };
+    return { ...p, id: `${base}-${ganadoEn}`, ganadoEn };
   };
   /** Los pines que entregó la racha de cada hábito, el día en que tocaban. */
   const deRachas = BASE.flatMap((h) =>
@@ -69,6 +69,14 @@ export function datosDeEjemplo(hoy: Fecha): Datos {
     ),
   );
 
+  const pines = [
+    pin({ nombre: "Madrugador", categoria: "descanso", icono: "sol", material: "plata", especial: "madrugador" }, 14),
+    pin({ nombre: "Día perfecto", categoria: "mente", icono: "estrella", material: "oro", especial: "dia-perfecto" }, 11),
+    ...deRachas,
+  ];
+  const idDe = (origen: string, hito?: Hito) =>
+    pines.find((p) => (p.habitoId ?? p.especial) === origen && p.hito === hito)!.id;
+
   return {
     habitos: BASE.map(({ id, nombre, categoria, icono, horario }) => ({
       id,
@@ -80,11 +88,20 @@ export function datosDeEjemplo(hoy: Fecha): Datos {
       creadoEn: sumarDias(hoy, 1 - DIAS_HISTORIAL),
     })),
     registros: historial(hoy),
-    pines: [
-      pin({ nombre: "Madrugador", categoria: "descanso", icono: "sol", material: "plata", especial: "madrugador" }, 14),
-      pin({ nombre: "Día perfecto", categoria: "mente", icono: "estrella", material: "oro", especial: "dia-perfecto" }, 11),
-      ...deRachas,
-    ],
+    pines,
+    chaqueta: {
+      modelo: "universitaria",
+      espacios: [
+        idDe("leer", 14),
+        idDe("agua", 7),
+        idDe("dormir", 3),
+        idDe("dia-perfecto"),
+        null,
+        idDe("codigo", 7),
+        idDe("madrugador"),
+        null,
+      ],
+    },
     notas: {
       [hoy]:
         "No cortar la racha de lectura: 21 días ya. Mañana, caminar antes de almorzar.",

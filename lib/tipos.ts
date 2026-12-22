@@ -49,7 +49,14 @@ export interface Pin {
   hito?: Hito;
   especial?: string;
   ganadoEn: Fecha;
-  enChaqueta: boolean;
+}
+
+export type ModeloChaqueta = "universitaria" | "bomber" | "cortaviento";
+
+export interface Chaqueta {
+  modelo: ModeloChaqueta;
+  /** Siempre 8; cada uno es el id de un pin o null si está libre. */
+  espacios: (string | null)[];
 }
 
 export interface Prefs {
@@ -62,6 +69,7 @@ export interface Datos {
   habitos: Habito[];
   registros: Registro[];
   pines: Pin[];
+  chaqueta: Chaqueta;
   notas: Record<Fecha, string>;
   prefs: Prefs;
 }

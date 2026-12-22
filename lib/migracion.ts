@@ -1,5 +1,6 @@
+import { chaquetaVacia, ESPACIOS, MODELOS, ordenarChaqueta } from "./chaqueta";
 import { MATERIAL_POR_HITO } from "./racha";
-import type { Datos, Hito } from "./tipos";
+import type { Chaqueta, Datos, Hito, Pin } from "./tipos";
 
 /** Materiales de la primera versión. "oro" no cambia en los pines sin hito. */
 const MATERIAL_ANTIGUO: Record<string, string> = {
@@ -20,13 +21,33 @@ export function migrarMaterial(material: unknown, hito: unknown): unknown {
   return material;
 }
 
+/** Los pines de la primera versión decían ellos mismos si iban puestos. */
+type PinGuardado = Pin & { enChaqueta?: unknown };
+
+/** Chaqueta para datos sin ella: los pines puestos, en los primeros espacios. */
+export function chaquetaInicial(
+  pines: readonly { id: string; enChaqueta?: unknown }[],
+): Chaqueta {
+  const vacia = chaquetaVacia();
+  const puestos = pines.filter((p) => p.enChaqueta === true).map((p) => p.id);
+  return {
+    ...vacia,
+    espacios: [...puestos, ...vacia.espacios].slice(0, ESPACIOS),
+  };
+}
+
 /** Pone al día los datos leídos del navegador. */
 export function migrar(datos: Datos): Datos {
-  return {
-    ...datos,
-    pines: datos.pines.map((p) => ({
-      ...p,
-      material: migrarMaterial(p.material, p.hito) as typeof p.material,
-    })),
-  };
+  const guardada = datos.chaqueta as Chaqueta | undefined;
+  const legible =
+    MODELOS.some((m) => m.id === guardada?.modelo) &&
+    Array.isArray(guardada?.espacios);
+  const chaqueta = legible ? guardada! : chaquetaInicial(datos.pines);
+  const pines = datos.pines.map((guardado: PinGuardado) => {
+    const pin = { ...guardado };
+    delete pin.enChaqueta;
+    pin.material = migrarMaterial(pin.material, pin.hito) as Pin["material"];
+    return pin;
+  });
+  return { ...datos, pines, chaqueta: ordenarChaqueta(chaqueta, pines) };
 }

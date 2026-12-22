@@ -1,3 +1,4 @@
+import { ordenarChaqueta } from "./chaqueta";
 import { sumarDias, ultimosDias } from "./fechas";
 import { calcularRacha, fechasDe, HITOS, MATERIAL_POR_HITO } from "./racha";
 import { diaCompleto } from "./mensajes";
@@ -47,7 +48,8 @@ export function hechosEn(
  * Al marcar, entrega los hitos que la racha actual alcanza con ese cambio y que
  * no se habían premiado en la misma racha. Al desmarcar, retira los pines
  * ganados hoy que la racha ya no alcanza: así un toque por error no regala
- * pines. Los de días anteriores se conservan.
+ * pines. Los de días anteriores se conservan, y los que se pierden también
+ * salen de la chaqueta.
  */
 export function alternarHabito(
   datos: Datos,
@@ -64,21 +66,23 @@ export function alternarHabito(
 
   if (fechas.delete(fecha)) {
     const racha = calcularRacha(fechas, hoy);
+    const pines = datos.pines.filter(
+      (p) =>
+        !(
+          p.habitoId === habitoId &&
+          p.ganadoEn === hoy &&
+          p.hito &&
+          p.hito > racha
+        ),
+    );
     return {
       datos: {
         ...datos,
         registros: datos.registros.filter(
           (r) => !(r.habitoId === habitoId && r.fecha === fecha),
         ),
-        pines: datos.pines.filter(
-          (p) =>
-            !(
-              p.habitoId === habitoId &&
-              p.ganadoEn === hoy &&
-              p.hito &&
-              p.hito > racha
-            ),
-        ),
+        pines,
+        chaqueta: ordenarChaqueta(datos.chaqueta, pines),
       },
       pinesGanados: [],
     };
@@ -105,7 +109,6 @@ export function alternarHabito(
       habitoId,
       hito,
       ganadoEn: hoy,
-      enChaqueta: false,
     }),
   );
 
@@ -139,7 +142,6 @@ export function abrirCajita(datos: Datos, hoy: Fecha): Resultado {
     material: "oro",
     especial: DIA_PERFECTO,
     ganadoEn: hoy,
-    enChaqueta: false,
   };
   return {
     datos: { ...datos, pines: [...datos.pines, pin] },

@@ -2,6 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 import { cargar, CLAVE, guardar, interpretar } from "@/lib/almacen";
+import { alternarEnChaqueta, cambiarModelo } from "@/lib/chaqueta";
 import {
   abrirCajita,
   agregarHabito,
@@ -29,7 +30,7 @@ import {
   nombreRespaldo,
   type Respaldo,
 } from "@/lib/respaldo";
-import type { Datos, Fecha, Habito, Hito, Material, Pin } from "@/lib/tipos";
+import type { Datos, Fecha, Habito, Hito, Material, ModeloChaqueta, Pin } from "@/lib/tipos";
 
 interface Estado {
   datos: Datos;
@@ -152,6 +153,13 @@ const acciones = {
     actualizar(r.datos);
     return r.pinesGanados;
   },
+  /** Prende el pin o, si ya va puesto, lo quita. */
+  alternarPin(pinId: string) {
+    if (estado) actualizar(alternarEnChaqueta(estado.datos, pinId));
+  },
+  cambiarChaqueta(modelo: ModeloChaqueta) {
+    if (estado) actualizar(cambiarModelo(estado.datos, modelo));
+  },
   agregar(nuevo: NuevoHabito) {
     if (estado)
       actualizar(agregarHabito(estado.datos, nuevo, nuevoId(), estado.hoy));
@@ -173,7 +181,7 @@ const acciones = {
     return reemplazar(respaldo.datos);
   },
   empezarDeCero(): boolean {
-    return estado !== null && reemplazar(datosVacios(estado.datos.prefs));
+    return estado !== null && reemplazar(datosVacios(estado.datos));
   },
 };
 
