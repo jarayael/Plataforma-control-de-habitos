@@ -1,3 +1,5 @@
+import { TodayScreen } from "@/components/TodayScreen";
+
 export default function Page() {
-  return <main className="font-serif text-coral">pinbox</main>;
+  return <TodayScreen />;
 }
