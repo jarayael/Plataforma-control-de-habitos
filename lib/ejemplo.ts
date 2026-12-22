@@ -1,4 +1,5 @@
 import { sumarDias } from "./fechas";
+import { HITOS, MATERIAL_POR_HITO } from "./racha";
 import type { Datos, Fecha, Habito, Pin, Registro } from "./tipos";
 
 type Base = Pick<
@@ -51,6 +52,22 @@ export function datosDeEjemplo(hoy: Fecha): Datos {
     const base = p.especial ?? `${p.habitoId}-${p.hito}`;
     return { ...p, id: `${base}-${ganadoEn}`, ganadoEn, enChaqueta: false };
   };
+  /** Los pines que entregó la racha de cada hábito, el día en que tocaban. */
+  const deRachas = BASE.flatMap((h) =>
+    HITOS.filter((hito) => hito <= h.racha).map((hito) =>
+      pin(
+        {
+          nombre: h.nombre,
+          categoria: h.categoria,
+          icono: h.icono,
+          material: MATERIAL_POR_HITO[hito],
+          habitoId: h.id,
+          hito,
+        },
+        h.racha + 1 - hito,
+      ),
+    ),
+  );
 
   return {
     habitos: BASE.map(({ id, nombre, categoria, icono, horario }) => ({
@@ -64,11 +81,9 @@ export function datosDeEjemplo(hoy: Fecha): Datos {
     })),
     registros: historial(hoy),
     pines: [
-      pin({ nombre: "Madrugador", categoria: "descanso", icono: "sol", material: "metal", especial: "madrugador" }, 14),
+      pin({ nombre: "Madrugador", categoria: "descanso", icono: "sol", material: "plata", especial: "madrugador" }, 14),
       pin({ nombre: "Día perfecto", categoria: "mente", icono: "estrella", material: "oro", especial: "dia-perfecto" }, 11),
-      pin({ nombre: "Lector", categoria: "estudio", icono: "leer", material: "esmalte", habitoId: "leer", hito: 14 }, 8),
-      pin({ nombre: "Dev", categoria: "estudio", icono: "codigo", material: "metal", habitoId: "codigo", hito: 7 }, 6),
-      pin({ nombre: "Hidratado", categoria: "salud", icono: "agua", material: "metal", habitoId: "agua", hito: 7 }, 3),
+      ...deRachas,
     ],
     notas: {
       [hoy]:

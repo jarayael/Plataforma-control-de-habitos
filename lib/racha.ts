@@ -4,10 +4,10 @@ import type { Fecha, Hito, Material, Registro } from "./tipos";
 export const HITOS: readonly Hito[] = [3, 7, 14, 30];
 
 export const MATERIAL_POR_HITO: Record<Hito, Material> = {
-  3: "carton",
-  7: "metal",
-  14: "esmalte",
-  30: "oro",
+  3: "cobre",
+  7: "plata",
+  14: "oro",
+  30: "diamante",
 };
 
 export function fechasDe(

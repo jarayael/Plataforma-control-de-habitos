@@ -58,7 +58,7 @@ describe("respaldo", () => {
     ["una lista", "[]", /dañado/],
     [
       "otra versión",
-      '{"app":"pinbox","version":2,"exportadoEn":"2026-11-28"}',
+      '{"app":"pinbox","version":3,"exportadoEn":"2026-11-28"}',
       /versión/,
     ],
     ["sin datos", '{"app":"pinbox","version":1,"exportadoEn":"2026-11-28"}', /dañado/],
@@ -78,7 +78,7 @@ describe("respaldo", () => {
     ["día fuera de rango", { habitos: [{ ...h, dias: [7] }] }],
     ["ids repetidos", { habitos: [h, h] }],
     ["fecha inexistente", { registros: [{ habitoId: h.id, fecha: "2026-02-31" }] }],
-    ["material desconocido", { pines: [{ ...p, material: "barro" }] }],
+    ["material desconocido", { pines: [{ ...p, hito: undefined, material: "barro" }] }],
     ["hito desconocido", { pines: [{ ...p, hito: 5 }] }],
     ["nota que no es texto", { notas: { [hoy]: 1 } }],
     ["nota sin fecha", { notas: { ayer: "x" } }],

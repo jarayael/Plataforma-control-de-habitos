@@ -1,4 +1,5 @@
 import { datosDeEjemplo } from "./ejemplo";
+import { migrar } from "./migracion";
 import type { Datos, Fecha } from "./tipos";
 
 export const CLAVE = "pinbox:v1";
@@ -10,7 +11,7 @@ function esObjeto(x: unknown): x is Record<string, unknown> {
   return typeof x === "object" && x !== null && !Array.isArray(x);
 }
 
-/** Devuelve null si el texto no tiene la forma esperada. */
+/** Datos al día, o null si el texto no tiene la forma esperada. */
 export function interpretar(texto: string): Datos | null {
   try {
     const x: unknown = JSON.parse(texto);
@@ -21,7 +22,7 @@ export function interpretar(texto: string): Datos | null {
       Array.isArray(x.pines) &&
       esObjeto(x.notas) &&
       esObjeto(x.prefs);
-    return valido ? (x as unknown as Datos) : null;
+    return valido ? migrar(x as unknown as Datos) : null;
   } catch {
     return null;
   }

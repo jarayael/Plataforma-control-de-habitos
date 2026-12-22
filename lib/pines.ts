@@ -26,10 +26,10 @@ export const MATERIALES: Record<
   Material,
   { nombre: string; aro: string; cara: string; icono: string }
 > = {
-  carton: { nombre: "cartón", aro: "#CDB48A", cara: "#E3D1AE", icono: "#2B2350" },
-  metal: { nombre: "metal", aro: "#9AA6B8", cara: "#DCE2EA", icono: "#2B2350" },
-  esmalte: { nombre: "esmalte", aro: "#1E35A8", cara: "#2F4BD8", icono: "#FFFFFF" },
-  oro: { nombre: "oro", aro: "#D9A21B", cara: "#F6CF55", icono: "#2B2350" },
+  cobre: { nombre: "cobre", aro: "#8F4A26", cara: "#DB9260", icono: "#2B2350" },
+  plata: { nombre: "plata", aro: "#7F8BA1", cara: "#D0D8E3", icono: "#2B2350" },
+  oro: { nombre: "oro", aro: "#B97908", cara: "#FBC93C", icono: "#2B2350" },
+  diamante: { nombre: "diamante", aro: "#3E9DC4", cara: "#9CE4F2", icono: "#2B2350" },
 };
 
 /** Nombre visible y clase del círculo de cada categoría. */

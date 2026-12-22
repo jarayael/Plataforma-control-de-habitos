@@ -1,5 +1,6 @@
 import { CATEGORIAS, ICONOS, MATERIALES } from "./pines";
 import { aFecha } from "./fechas";
+import { migrarMaterial } from "./migracion";
 import { HITOS } from "./racha";
 import type {
   Categoria,
@@ -17,7 +18,9 @@ import type {
 } from "./tipos";
 
 const APP = "pinbox";
-const VERSION = 1;
+/** La 2 trae los materiales nuevos; la 1 se migra al leerla. */
+const VERSION = 2;
+const VERSIONES_LEGIBLES: unknown[] = [1, VERSION];
 
 export interface Respaldo {
   exportadoEn: Fecha;
@@ -129,7 +132,7 @@ function pin(x: unknown): Pin {
     nombre: textoNoVacio(p.nombre),
     categoria: clave<Categoria>(p.categoria, CATEGORIAS),
     icono: clave<Icono>(p.icono, ICONOS),
-    material: clave<Material>(p.material, MATERIALES),
+    material: clave<Material>(migrarMaterial(p.material, p.hito), MATERIALES),
     habitoId: opcional(p.habitoId, texto),
     hito: opcional(p.hito, (h) => {
       exigir(HITOS.includes(h as Hito));
@@ -191,7 +194,7 @@ export function leerRespaldo(contenido: string): Lectura {
     const r = objeto(json);
     if (r.app !== APP)
       return { ok: false, error: "El archivo no es un respaldo de pinbox." };
-    if (r.version !== VERSION)
+    if (!VERSIONES_LEGIBLES.includes(r.version))
       return {
         ok: false,
         error: "El respaldo es de una versión de pinbox que no se puede leer.",

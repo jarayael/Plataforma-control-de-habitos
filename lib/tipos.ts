@@ -12,7 +12,7 @@ export type IconoHabito =
   | "codigo"
   | "dormir";
 export type Icono = IconoHabito | "estrella" | "sol";
-export type Material = "carton" | "metal" | "esmalte" | "oro";
+export type Material = "cobre" | "plata" | "oro" | "diamante";
 export type Hito = 3 | 7 | 14 | 30;
 export type Animo = "curioso" | "normal" | "feliz";
 export type Tono = "atardecer" | "durazno" | "lavanda";

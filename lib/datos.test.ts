@@ -41,6 +41,15 @@ describe("datosDeEjemplo", () => {
       "codigo",
     ]);
   });
+  it("trae los 10 pines de esas rachas, ganados el día que tocaba", () => {
+    expect(ejemplo.pines).toHaveLength(10);
+    for (const { habitoId, hito, ganadoEn } of ejemplo.pines) {
+      if (!hito) continue;
+      expect(
+        calcularRacha(fechasDe(ejemplo.registros, habitoId!), ganadoEn),
+      ).toBe(hito);
+    }
+  });
   it("el pin Día perfecto corresponde a un día completo", () => {
     const pin = ejemplo.pines.find((p) => p.especial === "dia-perfecto");
     expect(hechosEn(ejemplo.registros, pin!.ganadoEn).size).toBe(6);
@@ -57,16 +66,16 @@ describe("alternarHabito", () => {
   it("entrega el pin al llegar al hito y lo retira al desmarcar", () => {
     const marcado = alternarHabito(ejemplo, "caminar", hoy, hoy);
     expect(marcado.pinesGanados).toMatchObject([
-      { hito: 3, material: "carton" },
+      { hito: 3, material: "cobre" },
     ]);
-    expect(marcado.datos.pines).toHaveLength(6);
+    expect(marcado.datos.pines).toHaveLength(11);
 
     const desmarcado = alternarHabito(marcado.datos, "caminar", hoy, hoy);
     expect(desmarcado.datos.pines).toEqual(ejemplo.pines);
     expect(desmarcado.datos.registros).toEqual(ejemplo.registros);
 
     const otraVez = alternarHabito(desmarcado.datos, "caminar", hoy, hoy);
-    expect(otraVez.datos.pines).toHaveLength(6);
+    expect(otraVez.datos.pines).toHaveLength(11);
   });
   it("no entrega pin entre hitos", () => {
     expect(alternarHabito(ejemplo, "dormir", hoy, hoy).pinesGanados).toEqual([]);
@@ -76,10 +85,10 @@ describe("alternarHabito", () => {
     expect(datos.pines).toEqual(ejemplo.pines);
   });
   it.each([
-    [3, "carton"],
-    [7, "metal"],
-    [14, "esmalte"],
-    [30, "oro"],
+    [3, "cobre"],
+    [7, "plata"],
+    [14, "oro"],
+    [30, "diamante"],
   ])("a los %i días el pin es de %s", (dias, material) => {
     const registros = Array.from({ length: dias - 1 }, (_, i) => ({
       habitoId: "agua",
@@ -202,11 +211,11 @@ describe("hábitos, notas y pines recientes", () => {
   });
   it("muestra los 5 pines más nuevos primero", () => {
     expect(pinesRecientes(ejemplo.pines).map((p) => p.nombre)).toEqual([
-      "Hidratado",
-      "Dev",
-      "Lector",
-      "Día perfecto",
-      "Madrugador",
+      "Dormir antes de las 00:00",
+      "Beber 2 L de agua",
+      "Programar 1 hora",
+      "Beber 2 L de agua",
+      "Leer 20 minutos",
     ]);
   });
 });
