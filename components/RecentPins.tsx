@@ -1,4 +1,3 @@
-import { MATERIALES } from "@/lib/pines";
 import type { Pin } from "@/lib/tipos";
 import { EnlacePronto } from "./EnlacePronto";
 import { PinBadge } from "./PinBadge";
@@ -31,8 +30,10 @@ export function RecentPins({ pines }: { pines: Pin[] }) {
               forma={p.categoria}
               material={p.material}
               icono={p.icono}
-              tamano={104}
-              etiqueta={`Pin ${p.nombre}, ${MATERIALES[p.material].nombre}`}
+              tamano={84}
+              estrellas={!p.especial}
+              className="m-2.5"
+              etiqueta={`Pin ${p.nombre}, ${p.material}`}
             />
           </div>
         ))}

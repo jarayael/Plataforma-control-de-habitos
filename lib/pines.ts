@@ -1,4 +1,5 @@
-import type { Categoria, Icono, Material } from "./tipos";
+import niveles from "./pines-niveles.json";
+import type { Categoria, Hito, Icono, Material } from "./tipos";
 
 /** Formas e íconos de la referencia, en un viewBox de 80×80. */
 export const FORMAS: Record<Categoria, string> = {
@@ -22,15 +23,25 @@ export const ICONOS: Record<Icono, string> = {
   sol: "M40 34 A6 6 0 1 1 39.9 34 Z M40 26 L40 29 M40 51 L40 54 M28 40 L31 40 M49 40 L52 40 M31.5 31.5 L33.5 33.5 M46.5 46.5 L48.5 48.5 M31.5 48.5 L33.5 46.5 M46.5 33.5 L48.5 31.5",
 };
 
-export const MATERIALES: Record<
-  Material,
-  { nombre: string; aro: string; cara: string; icono: string }
-> = {
-  cobre: { nombre: "cobre", aro: "#8F4A26", cara: "#DB9260", icono: "#2B2350" },
-  plata: { nombre: "plata", aro: "#7F8BA1", cara: "#D0D8E3", icono: "#2B2350" },
-  oro: { nombre: "oro", aro: "#B97908", cara: "#FBC93C", icono: "#2B2350" },
-  diamante: { nombre: "diamante", aro: "#3E9DC4", cara: "#9CE4F2", icono: "#2B2350" },
-};
+interface Nivel {
+  nivel: number;
+  hito: Hito;
+  aro: string;
+  /** Colores de las 4 franjas de la cara; se cortan en CORTES. */
+  franjas: string[];
+  bordeBlanco: boolean;
+  rayos: boolean;
+  corona: boolean;
+  colorEstrellas: string;
+  estrellas: string[];
+}
+
+/** Marco de cada material, copiado de docs/diseno/datos/pines-niveles.json. */
+export const NIVELES = niveles.materiales as Record<Material, Nivel>;
+export const CORTES: number[] = niveles.franjas.cortes;
+export const RAYOS: string = niveles.rayos;
+export const CORONA: string = niveles.corona;
+export const REFLEJOS: Record<Categoria, string> = niveles.reflejoPorCategoria;
 
 /** Nombre visible y clase del círculo de cada categoría. */
 export const CATEGORIAS: Record<Categoria, { nombre: string; fondo: string }> = {

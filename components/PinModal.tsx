@@ -1,10 +1,8 @@
-import { MATERIALES } from "@/lib/pines";
 import type { Pin } from "@/lib/tipos";
 import { Modal } from "./Modal";
 import { PinBadge } from "./PinBadge";
 
 export function PinModal({ pin, onCerrar }: { pin: Pin; onCerrar: () => void }) {
-  const material = MATERIALES[pin.material].nombre;
   return (
     <Modal
       titulo="pin-ganado"
@@ -12,7 +10,7 @@ export function PinModal({ pin, onCerrar }: { pin: Pin; onCerrar: () => void }) 
       className="mx-auto flex max-w-[380px] flex-col items-center gap-3 text-center"
     >
       <span className="font-pixel text-[12px] tracking-[0.1em] text-coral-dark uppercase">
-        Pin de {material}
+        Pin de {pin.material}
       </span>
       <h2 id="pin-ganado" className="font-serif text-[40px] leading-none">
         ¡Ganaste un pin!
@@ -23,7 +21,8 @@ export function PinModal({ pin, onCerrar }: { pin: Pin; onCerrar: () => void }) 
           material={pin.material}
           icono={pin.icono}
           tamano={148}
-          etiqueta={`Pin ${pin.nombre}, ${material}`}
+          estrellas={!pin.especial}
+          etiqueta={`Pin ${pin.nombre}, ${pin.material}`}
         />
       </div>
       <p className="font-hand text-[28px] leading-none font-bold wrap-anywhere">{pin.nombre}</p>

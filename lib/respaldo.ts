@@ -1,4 +1,4 @@
-import { CATEGORIAS, ICONOS, MATERIALES } from "./pines";
+import { CATEGORIAS, ICONOS, NIVELES } from "./pines";
 import { aFecha } from "./fechas";
 import { migrarMaterial } from "./migracion";
 import { HITOS } from "./racha";
@@ -132,7 +132,7 @@ function pin(x: unknown): Pin {
     nombre: textoNoVacio(p.nombre),
     categoria: clave<Categoria>(p.categoria, CATEGORIAS),
     icono: clave<Icono>(p.icono, ICONOS),
-    material: clave<Material>(migrarMaterial(p.material, p.hito), MATERIALES),
+    material: clave<Material>(migrarMaterial(p.material, p.hito), NIVELES),
     habitoId: opcional(p.habitoId, texto),
     hito: opcional(p.hito, (h) => {
       exigir(HITOS.includes(h as Hito));

@@ -1,5 +1,5 @@
 import type { HabitoDeHoy } from "@/hooks/useHabits";
-import { CATEGORIAS, ICONOS, MATERIALES } from "@/lib/pines";
+import { CATEGORIAS, ICONOS } from "@/lib/pines";
 import { PinBadge } from "./PinBadge";
 import { WeekPips } from "./WeekPips";
 
@@ -46,10 +46,12 @@ export function HabitRow({ habito: h, onAlternar, onCorregir }: Props) {
           forma={h.categoria}
           material={h.materialProximo}
           icono={h.icono}
-          tamano={38}
+          tamano={34}
+          estrellas={false}
+          className="m-0.5"
           etiqueta={
             h.proximoHito
-              ? `Próximo pin: ${MATERIALES[h.materialProximo].nombre}, a los ${h.proximoHito} días`
+              ? `Próximo pin: ${h.materialProximo}, a los ${h.proximoHito} días`
               : "Ya ganaste todos los pines de esta racha"
           }
         />

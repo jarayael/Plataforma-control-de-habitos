@@ -73,3 +73,9 @@
     #eee7f7 29px 30px
   );
 }
+
+/* Contorno blanco de los pines sobre fondo oscuro. */
+@utility contorno-sticker {
+  filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff)
+    drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff);
+}
