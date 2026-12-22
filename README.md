@@ -10,6 +10,7 @@ Web para registrar hábitos diarios. Cada hábito lleva una racha y, al llegar a
 - Cajita con el pin "Día perfecto" al completar todos los hábitos
 - Nota del día, pines recientes y mapa de las últimas 12 semanas
 - Nubi, la mascota, que reacciona a tu progreso
+- Respaldo en Ajustes: exportar, importar y empezar de cero
 - Los datos se guardan en el navegador (`localStorage`, clave `pinbox:v1`)
 
 ## Cómo usarla

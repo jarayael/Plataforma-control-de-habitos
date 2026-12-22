@@ -23,6 +23,12 @@ import {
   semana,
   type DiaSemana,
 } from "@/lib/racha";
+import {
+  crearRespaldo,
+  datosVacios,
+  nombreRespaldo,
+  type Respaldo,
+} from "@/lib/respaldo";
 import type { Datos, Fecha, Habito, Hito, Material, Pin } from "@/lib/tipos";
 
 interface Estado {
@@ -104,6 +110,25 @@ function actualizar(datos: Datos) {
   publicar({ ...estado, datos });
 }
 
+/** Cambia todos los datos, solo si quedaron guardados. */
+function reemplazar(datos: Datos): boolean {
+  if (!estado || !guardar(window.localStorage, datos)) return false;
+  publicar({ ...estado, datos });
+  return true;
+}
+
+function descargar(nombre: string, contenido: string) {
+  const url = URL.createObjectURL(
+    new Blob([contenido], { type: "application/json" }),
+  );
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = nombre;
+  enlace.click();
+  // Safari necesita la URL un momento después del clic.
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 /** randomUUID no existe fuera de https/localhost (p. ej. al probar en el celular). */
 function nuevoId(): string {
   return (
@@ -136,6 +161,19 @@ const acciones = {
   },
   escribirNota(texto: string) {
     if (estado) actualizar(guardarNota(estado.datos, estado.hoy, texto));
+  },
+  exportar() {
+    if (estado)
+      descargar(
+        nombreRespaldo(estado.hoy),
+        crearRespaldo(estado.datos, estado.hoy),
+      );
+  },
+  importar(respaldo: Respaldo): boolean {
+    return reemplazar(respaldo.datos);
+  },
+  empezarDeCero(): boolean {
+    return estado !== null && reemplazar(datosVacios(estado.datos.prefs));
   },
 };
 

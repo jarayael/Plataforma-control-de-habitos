@@ -3,7 +3,12 @@ import { EnlacePronto } from "./EnlacePronto";
 const ENLACE =
   "inline-flex min-h-11 items-center rounded-full px-[18px] text-[14px]";
 
-export function Header({ inicial }: { inicial: string }) {
+interface Props {
+  inicial: string;
+  onAjustes: () => void;
+}
+
+export function Header({ inicial, onAjustes }: Props) {
   return (
     <header className="flex flex-wrap items-center justify-between gap-4 px-[clamp(16px,4vw,48px)] py-[22px]">
       <div className="font-serif text-[34px] leading-none text-white">
@@ -19,11 +24,19 @@ export function Header({ inicial }: { inicial: string }) {
         >
           Hoy
         </EnlacePronto>
-        {["Mis pines", "Estadísticas", "Ajustes"].map((texto) => (
+        {["Mis pines", "Estadísticas"].map((texto) => (
           <EnlacePronto key={texto} className={`${ENLACE} font-medium text-white`}>
             {texto}
           </EnlacePronto>
         ))}
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={onAjustes}
+          className={`${ENLACE} font-medium text-white`}
+        >
+          Ajustes
+        </button>
       </nav>
       <EnlacePronto
         aria-label="Tu perfil"

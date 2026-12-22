@@ -13,6 +13,7 @@ import { Heatmap } from "./Heatmap";
 import { PinModal } from "./PinModal";
 import { ProgressCard } from "./ProgressCard";
 import { RecentPins } from "./RecentPins";
+import { SettingsModal } from "./SettingsModal";
 import { SunsetBackground } from "./SunsetBackground";
 import { TodayPanel } from "./TodayPanel";
 import { WeekModal } from "./WeekModal";
@@ -20,7 +21,18 @@ import { WeekModal } from "./WeekModal";
 const ANCHO = "mx-auto w-full max-w-[1140px] px-[clamp(12px,3vw,32px)]";
 
 export function TodayScreen() {
-  const { vista, alternar, abrirCajita, agregar, eliminar, escribirNota } = useHabits();
+  const {
+    vista,
+    alternar,
+    abrirCajita,
+    agregar,
+    eliminar,
+    escribirNota,
+    exportar,
+    importar,
+    empezarDeCero,
+  } = useHabits();
+  const [ajustesAbiertos, setAjustesAbiertos] = useState(false);
   const [modalAbierto, setModalAbierto] = useState(false);
   const [corrigiendo, setCorrigiendo] = useState<string | null>(null);
   /** Una corrección puede entregar varios pines: se muestran de a uno. */
@@ -33,7 +45,7 @@ export function TodayScreen() {
     <div className="relative min-h-screen overflow-x-hidden">
       <SunsetBackground />
       <div className="relative flex flex-col">
-        <Header inicial={inicial} />
+        <Header inicial={inicial} onAjustes={() => setAjustesAbiertos(true)} />
         {vista && (
           <main>
             <Greeting
@@ -82,6 +94,14 @@ export function TodayScreen() {
           onAgregar={agregar}
           onEliminar={eliminar}
           onCerrar={() => setModalAbierto(false)}
+        />
+      )}
+      {vista && ajustesAbiertos && (
+        <SettingsModal
+          onExportar={exportar}
+          onImportar={importar}
+          onEmpezarDeCero={empezarDeCero}
+          onCerrar={() => setAjustesAbiertos(false)}
         />
       )}
       {habitoACorregir && (
