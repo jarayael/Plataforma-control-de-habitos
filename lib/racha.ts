@@ -1,0 +1,37 @@
+import { sumarDias, ultimosDias } from "./fechas";
+import type { Fecha, Hito, Material, Registro } from "./tipos";
+
+export const HITOS: readonly Hito[] = [3, 7, 14, 30];
+
+export const MATERIAL_POR_HITO: Record<Hito, Material> = {
+  3: "carton",
+  7: "metal",
+  14: "esmalte",
+  30: "oro",
+};
+
+export function fechasDe(
+  registros: readonly Registro[],
+  habitoId: string,
+): Set<Fecha> {
+  return new Set(
+    registros.filter((r) => r.habitoId === habitoId).map((r) => r.fecha),
+  );
+}
+
+/** Días seguidos hasta ayer, más hoy si ya está hecho. */
+export function calcularRacha(fechas: ReadonlySet<Fecha>, hoy: Fecha): number {
+  let racha = fechas.has(hoy) ? 1 : 0;
+  for (let f = sumarDias(hoy, -1); fechas.has(f); f = sumarDias(f, -1)) racha++;
+  return racha;
+}
+
+/** Primer hito mayor que la racha, o null si ya se alcanzaron todos. */
+export function proximoHito(racha: number): Hito | null {
+  return HITOS.find((h) => h > racha) ?? null;
+}
+
+/** Los últimos 7 días; el último es hoy. */
+export function semana(fechas: ReadonlySet<Fecha>, hoy: Fecha): boolean[] {
+  return ultimosDias(hoy, 7).map((f) => fechas.has(f));
+}
