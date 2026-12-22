@@ -15,13 +15,17 @@ import { ProgressCard } from "./ProgressCard";
 import { RecentPins } from "./RecentPins";
 import { SunsetBackground } from "./SunsetBackground";
 import { TodayPanel } from "./TodayPanel";
+import { WeekModal } from "./WeekModal";
 
 const ANCHO = "mx-auto w-full max-w-[1140px] px-[clamp(12px,3vw,32px)]";
 
 export function TodayScreen() {
   const { vista, alternar, abrirCajita, agregar, eliminar, escribirNota } = useHabits();
   const [modalAbierto, setModalAbierto] = useState(false);
-  const [pinGanado, setPinGanado] = useState<Pin | null>(null);
+  const [corrigiendo, setCorrigiendo] = useState<string | null>(null);
+  /** Una corrección puede entregar varios pines: se muestran de a uno. */
+  const [pinesGanados, setPinesGanados] = useState<Pin[]>([]);
+  const habitoACorregir = vista?.habitos.find((h) => h.id === corrigiendo);
 
   const inicial = vista?.prefs.nombre.charAt(0).toUpperCase() ?? "";
 
@@ -44,7 +48,8 @@ export function TodayScreen() {
                 habitos={vista.habitos}
                 hechos={vista.hechos}
                 prefs={vista.prefs}
-                onAlternar={(id) => setPinGanado(alternar(id))}
+                onAlternar={(id) => setPinesGanados(alternar(id))}
+                onCorregir={setCorrigiendo}
                 onNuevo={() => setModalAbierto(true)}
               >
                 <ProgressCard hechos={vista.hechos} total={vista.total} />
@@ -53,7 +58,7 @@ export function TodayScreen() {
                   total={vista.total}
                   abierta={vista.cajitaAbierta}
                   prefs={vista.prefs}
-                  onAbrir={() => setPinGanado(abrirCajita())}
+                  onAbrir={() => setPinesGanados(abrirCajita())}
                 />
                 <DailyNote
                   texto={vista.nota}
@@ -79,7 +84,20 @@ export function TodayScreen() {
           onCerrar={() => setModalAbierto(false)}
         />
       )}
-      {pinGanado && <PinModal pin={pinGanado} onCerrar={() => setPinGanado(null)} />}
+      {habitoACorregir && (
+        <WeekModal
+          habito={habitoACorregir}
+          onAlternar={(fecha) => setPinesGanados(alternar(habitoACorregir.id, fecha))}
+          onCerrar={() => setCorrigiendo(null)}
+        />
+      )}
+      {pinesGanados.length > 0 && (
+        <PinModal
+          key={pinesGanados[0].id}
+          pin={pinesGanados[0]}
+          onCerrar={() => setPinesGanados((pines) => pines.slice(1))}
+        />
+      )}
     </div>
   );
 }

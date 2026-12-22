@@ -29,7 +29,7 @@ export function PinModal({ pin, onCerrar }: { pin: Pin; onCerrar: () => void }) 
       <p className="font-hand text-[28px] leading-none font-bold wrap-anywhere">{pin.nombre}</p>
       <p className="text-[15px] leading-normal text-ink-soft">
         {pin.hito
-          ? `Llevas ${pin.hito} días seguidos. Ya está en tus pines recientes.`
+          ? `Llegaste a ${pin.hito} días seguidos. Ya está en tus pines recientes.`
           : "Completaste todos tus hábitos de hoy. Ya está en tus pines recientes."}
       </p>
       <button

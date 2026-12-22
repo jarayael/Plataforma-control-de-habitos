@@ -1,3 +1,4 @@
+import { sumarDias, ultimosDias } from "./fechas";
 import { calcularRacha, fechasDe, HITOS, MATERIAL_POR_HITO } from "./racha";
 import { diaCompleto } from "./mensajes";
 import type {
@@ -19,10 +20,10 @@ const ICONO_POR_CATEGORIA: Record<Categoria, IconoHabito> = {
 
 const DIA_PERFECTO = "dia-perfecto";
 
-/** Resultado de una acción que puede entregar un pin. */
+/** Resultado de una acción que puede entregar pines. */
 export interface Resultado {
   datos: Datos;
-  pinGanado: Pin | null;
+  pinesGanados: Pin[];
 }
 
 export interface NuevoHabito {
@@ -41,57 +42,80 @@ export function hechosEn(
 }
 
 /**
- * Marca o desmarca un hábito. Al marcar, entrega el pin si la racha llega a un
- * hito. Al desmarcar, retira el pin de hito ganado hoy: así un toque por error
- * no regala un pin ni lo duplica al volver a marcar.
+ * Marca o desmarca un hábito en uno de los últimos 7 días.
+ *
+ * Al marcar, entrega los hitos que la racha actual alcanza con ese cambio y que
+ * no se habían premiado en la misma racha. Al desmarcar, retira los pines
+ * ganados hoy que la racha ya no alcanza: así un toque por error no regala
+ * pines. Los de días anteriores se conservan.
  */
 export function alternarHabito(
   datos: Datos,
   habitoId: string,
+  fecha: Fecha,
   hoy: Fecha,
 ): Resultado {
   const habito = datos.habitos.find((h) => h.id === habitoId);
-  if (!habito) return { datos, pinGanado: null };
+  if (!habito || !ultimosDias(hoy, 7).includes(fecha))
+    return { datos, pinesGanados: [] };
 
-  if (hechosEn(datos.registros, hoy).has(habitoId)) {
+  const fechas = fechasDe(datos.registros, habitoId);
+  const antes = calcularRacha(fechas, hoy);
+
+  if (fechas.delete(fecha)) {
+    const racha = calcularRacha(fechas, hoy);
     return {
       datos: {
         ...datos,
         registros: datos.registros.filter(
-          (r) => !(r.habitoId === habitoId && r.fecha === hoy),
+          (r) => !(r.habitoId === habitoId && r.fecha === fecha),
         ),
         pines: datos.pines.filter(
-          (p) => !(p.habitoId === habitoId && p.hito && p.ganadoEn === hoy),
+          (p) =>
+            !(
+              p.habitoId === habitoId &&
+              p.ganadoEn === hoy &&
+              p.hito &&
+              p.hito > racha
+            ),
         ),
       },
-      pinGanado: null,
+      pinesGanados: [],
     };
   }
 
-  const registros = [...datos.registros, { habitoId, fecha: hoy }];
-  const racha = calcularRacha(fechasDe(registros, habitoId), hoy);
-  const hito = HITOS.find((h) => h === racha);
-  const pinGanado: Pin | null = hito
-    ? {
-        id: `${habitoId}-${hito}-${hoy}`,
-        nombre: habito.nombre,
-        categoria: habito.categoria,
-        icono: habito.icono,
-        material: MATERIAL_POR_HITO[hito],
-        habitoId,
-        hito,
-        ganadoEn: hoy,
-        enChaqueta: false,
-      }
-    : null;
+  fechas.add(fecha);
+  const racha = calcularRacha(fechas, hoy);
+  const ultimo = fechas.has(hoy) ? hoy : sumarDias(hoy, -1);
+  const inicio = sumarDias(ultimo, 1 - racha);
+  const premiados = new Set(
+    datos.pines
+      .filter((p) => p.habitoId === habitoId && p.ganadoEn >= inicio)
+      .map((p) => p.hito),
+  );
+  const pinesGanados = HITOS.filter(
+    (h) => h > antes && h <= racha && !premiados.has(h),
+  ).map(
+    (hito): Pin => ({
+      id: `${habitoId}-${hito}-${hoy}`,
+      nombre: habito.nombre,
+      categoria: habito.categoria,
+      icono: habito.icono,
+      material: MATERIAL_POR_HITO[hito],
+      habitoId,
+      hito,
+      ganadoEn: hoy,
+      enChaqueta: false,
+    }),
+  );
 
   return {
     datos: {
       ...datos,
-      registros,
-      pines: pinGanado ? [...datos.pines, pinGanado] : datos.pines,
+      registros: [...datos.registros, { habitoId, fecha }],
+      pines: [...datos.pines, ...pinesGanados],
     },
-    pinGanado,
+    pinesGanados,
   };
 }
 
@@ -105,9 +129,9 @@ export function cajitaAbierta(datos: Datos, hoy: Fecha): boolean {
 export function abrirCajita(datos: Datos, hoy: Fecha): Resultado {
   const hechos = hechosEn(datos.registros, hoy).size;
   if (!diaCompleto(hechos, datos.habitos.length) || cajitaAbierta(datos, hoy))
-    return { datos, pinGanado: null };
+    return { datos, pinesGanados: [] };
 
-  const pinGanado: Pin = {
+  const pin: Pin = {
     id: `${DIA_PERFECTO}-${hoy}`,
     nombre: "Día perfecto",
     categoria: "mente",
@@ -117,7 +141,10 @@ export function abrirCajita(datos: Datos, hoy: Fecha): Resultado {
     ganadoEn: hoy,
     enChaqueta: false,
   };
-  return { datos: { ...datos, pines: [...datos.pines, pinGanado] }, pinGanado };
+  return {
+    datos: { ...datos, pines: [...datos.pines, pin] },
+    pinesGanados: [pin],
+  };
 }
 
 export function agregarHabito(

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aFecha, etiquetaFecha, sumarDias, ultimosDias } from "./fechas";
+import { aFecha, diaCorto, etiquetaFecha, fechaLarga, sumarDias, ultimosDias } from "./fechas";
 
 describe("fechas", () => {
   it("usa la hora local y no UTC", () => {
@@ -20,5 +20,7 @@ describe("fechas", () => {
   });
   it("escribe la etiqueta del saludo", () => {
     expect(etiquetaFecha("2026-11-28")).toBe("Sábado 28 · Noviembre");
+    expect(fechaLarga("2026-11-28")).toBe("sábado 28 de noviembre");
+    expect(diaCorto("2026-11-25")).toBe("mié");
   });
 });

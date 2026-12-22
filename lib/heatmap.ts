@@ -25,14 +25,18 @@ export function heatmap(
   hoy: Fecha,
   semanas = 12,
 ): Celda[] {
-  const porDia = new Map<Fecha, number>();
-  for (const r of registros)
-    porDia.set(r.fecha, (porDia.get(r.fecha) ?? 0) + 1);
+  const porDia = new Map<Fecha, Set<string>>();
+  for (const { fecha, habitoId } of registros)
+    porDia.set(fecha, (porDia.get(fecha) ?? new Set()).add(habitoId));
 
   return ultimosDias(hoy, semanas * 7).map((fecha) => {
-    const hechos = porDia.get(fecha) ?? 0;
-    // Un hábito nuevo no empeora los días anteriores a su creación.
-    const total = habitos.filter((h) => h.creadoEn <= fecha).length;
+    const cumplidos = porDia.get(fecha);
+    const hechos = cumplidos?.size ?? 0;
+    // Un hábito nuevo no empeora los días anteriores a su creación, pero sí
+    // cuenta en los que se marcaron después.
+    const total = habitos.filter(
+      (h) => h.creadoEn <= fecha || cumplidos?.has(h.id),
+    ).length;
     return { fecha, hechos, total, nivel: nivelDe(hechos, total) };
   });
 }

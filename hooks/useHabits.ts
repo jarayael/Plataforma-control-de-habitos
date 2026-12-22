@@ -21,6 +21,7 @@ import {
   MATERIAL_POR_HITO,
   proximoHito,
   semana,
+  type DiaSemana,
 } from "@/lib/racha";
 import type { Datos, Fecha, Habito, Hito, Material, Pin } from "@/lib/tipos";
 
@@ -34,7 +35,7 @@ interface Estado {
 export interface HabitoDeHoy extends Habito {
   hecho: boolean;
   racha: number;
-  semana: boolean[];
+  semana: DiaSemana[];
   /** null si la racha ya pasó todos los hitos. */
   proximoHito: Hito | null;
   materialProximo: Material;
@@ -112,18 +113,19 @@ function nuevoId(): string {
 }
 
 const acciones = {
-  /** Devuelve el pin ganado, si lo hay. */
-  alternar(id: string): Pin | null {
-    if (!estado) return null;
-    const { datos, pinGanado } = alternarHabito(estado.datos, id, estado.hoy);
-    actualizar(datos);
-    return pinGanado;
+  /** Marca o desmarca un día (hoy, si no se indica). Devuelve los pines ganados. */
+  alternar(id: string, fecha?: Fecha): Pin[] {
+    if (!estado) return [];
+    const { datos, hoy } = estado;
+    const r = alternarHabito(datos, id, fecha ?? hoy, hoy);
+    actualizar(r.datos);
+    return r.pinesGanados;
   },
-  abrirCajita(): Pin | null {
-    if (!estado) return null;
-    const { datos, pinGanado } = abrirCajita(estado.datos, estado.hoy);
-    actualizar(datos);
-    return pinGanado;
+  abrirCajita(): Pin[] {
+    if (!estado) return [];
+    const r = abrirCajita(estado.datos, estado.hoy);
+    actualizar(r.datos);
+    return r.pinesGanados;
   },
   agregar(nuevo: NuevoHabito) {
     if (estado)

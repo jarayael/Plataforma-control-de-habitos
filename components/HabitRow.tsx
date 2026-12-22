@@ -6,9 +6,10 @@ import { WeekPips } from "./WeekPips";
 interface Props {
   habito: HabitoDeHoy;
   onAlternar: () => void;
+  onCorregir: () => void;
 }
 
-export function HabitRow({ habito: h, onAlternar }: Props) {
+export function HabitRow({ habito: h, onAlternar, onCorregir }: Props) {
   const categoria = CATEGORIAS[h.categoria];
   return (
     <li
@@ -37,7 +38,7 @@ export function HabitRow({ habito: h, onAlternar }: Props) {
         </span>
       </div>
       <div className="flex items-center gap-3.5">
-        <WeekPips semana={h.semana} />
+        <WeekPips semana={h.semana} nombre={h.nombre} onCorregir={onCorregir} />
         <span className="min-w-16 text-right font-pixel text-[12px] text-ink-muted uppercase">
           {h.racha} {h.racha === 1 ? "día" : "días"}
         </span>

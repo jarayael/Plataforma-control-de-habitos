@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import type { NuevoHabito } from "@/lib/datos";
 import { CATEGORIAS } from "@/lib/pines";
 import type { Categoria, Habito } from "@/lib/tipos";
-import { Modal } from "./Modal";
+import { CabeceraModal, Modal, PILDORA } from "./Modal";
 
 interface Props {
   habitos: Habito[];
@@ -15,8 +15,6 @@ interface Props {
 
 const CAMPO =
   "min-h-11 w-full rounded-[14px] border-2 border-lilac-200 bg-white px-3.5 text-[16px] placeholder:text-ink-soft focus:border-lavender";
-const PILDORA =
-  "inline-flex min-h-11 items-center rounded-full px-4 text-[14px] font-semibold";
 
 export function HabitModal({ habitos, onAgregar, onEliminar, onCerrar }: Props) {
   const [nombre, setNombre] = useState("");
@@ -33,19 +31,9 @@ export function HabitModal({ habitos, onAgregar, onEliminar, onCerrar }: Props) 
 
   return (
     <Modal titulo="nuevo-habito" onCerrar={onCerrar}>
-      <div className="flex items-center justify-between gap-4">
-        <h2 id="nuevo-habito" className="font-serif text-[40px] leading-none">
-          Nuevo hábito
-        </h2>
-        <button
-          type="button"
-          aria-label="Cerrar"
-          onClick={onCerrar}
-          className="flex size-11 flex-none items-center justify-center rounded-full border-2 border-ink bg-white text-[22px] leading-none"
-        >
-          ×
-        </button>
-      </div>
+      <CabeceraModal id="nuevo-habito" onCerrar={onCerrar}>
+        Nuevo hábito
+      </CabeceraModal>
 
       <form onSubmit={enviar} className="mt-5 flex flex-col gap-4">
         <label className="flex flex-col gap-1.5 text-[14px] font-semibold">

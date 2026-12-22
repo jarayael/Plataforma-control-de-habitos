@@ -10,12 +10,13 @@ interface Props {
   hechos: number;
   prefs: Prefs;
   onAlternar: (id: string) => void;
+  onCorregir: (id: string) => void;
   onNuevo: () => void;
   /** Tarjetas de la columna lateral. */
   children: ReactNode;
 }
 
-export function TodayPanel({ habitos, hechos, prefs, onAlternar, onNuevo, children }: Props) {
+export function TodayPanel({ habitos, hechos, prefs, onAlternar, onCorregir, onNuevo, children }: Props) {
   const total = habitos.length;
   return (
     <section
@@ -61,7 +62,12 @@ export function TodayPanel({ habitos, hechos, prefs, onAlternar, onNuevo, childr
         ) : (
           <ul className="flex flex-col">
             {habitos.map((h) => (
-              <HabitRow key={h.id} habito={h} onAlternar={() => onAlternar(h.id)} />
+              <HabitRow
+                key={h.id}
+                habito={h}
+                onAlternar={() => onAlternar(h.id)}
+                onCorregir={() => onCorregir(h.id)}
+              />
             ))}
           </ul>
         )}

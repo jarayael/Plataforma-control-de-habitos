@@ -45,4 +45,12 @@ describe("heatmap", () => {
     expect(celdas.at(-2)).toMatchObject({ hechos: 1, total: 1, nivel: 3 });
     expect(celdas.at(-1)).toMatchObject({ hechos: 1, total: 2, nivel: 2 });
   });
+  it("cuenta un hábito marcado en un día anterior a su creación", () => {
+    const celdas = heatmap(
+      [habito("a", "2026-11-01"), habito("b", hoy)],
+      [{ habitoId: "b", fecha: "2026-11-27" }],
+      hoy,
+    );
+    expect(celdas.at(-2)).toMatchObject({ hechos: 1, total: 2 });
+  });
 });

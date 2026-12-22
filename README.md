@@ -5,6 +5,7 @@ Web para registrar hábitos diarios. Cada hábito lleva una racha y, al llegar a
 ## Funcionalidades
 
 - Marcar hábitos del día, con racha, semana y próximo pin
+- Corregir los últimos 7 días tocando los cuadritos de la semana
 - Agregar y eliminar hábitos
 - Cajita con el pin "Día perfecto" al completar todos los hábitos
 - Nota del día, pines recientes y mapa de las últimas 12 semanas

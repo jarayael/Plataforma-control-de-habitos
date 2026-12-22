@@ -35,7 +35,7 @@ describe("proximoHito", () => {
 
 describe("semana", () => {
   it("son 7 días y el último es hoy", () => {
-    expect(semana(new Set([hoy, "2026-02-24", "2026-02-23"]), hoy)).toEqual([
+    expect(semana(new Set([hoy, "2026-02-24", "2026-02-23"]), hoy).map((d) => d.hecho)).toEqual([
       true, false, false, false, false, false, true,
     ]);
   });

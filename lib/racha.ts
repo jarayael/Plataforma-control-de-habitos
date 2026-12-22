@@ -31,7 +31,15 @@ export function proximoHito(racha: number): Hito | null {
   return HITOS.find((h) => h > racha) ?? null;
 }
 
+export interface DiaSemana {
+  fecha: Fecha;
+  hecho: boolean;
+}
+
 /** Los últimos 7 días; el último es hoy. */
-export function semana(fechas: ReadonlySet<Fecha>, hoy: Fecha): boolean[] {
-  return ultimosDias(hoy, 7).map((f) => fechas.has(f));
+export function semana(fechas: ReadonlySet<Fecha>, hoy: Fecha): DiaSemana[] {
+  return ultimosDias(hoy, 7).map((fecha) => ({
+    fecha,
+    hecho: fechas.has(fecha),
+  }));
 }

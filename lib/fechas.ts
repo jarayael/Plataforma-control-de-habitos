@@ -48,6 +48,17 @@ export function ultimosDias(hasta: Fecha, n: number): Fecha[] {
   return Array.from({ length: n }, (_, i) => sumarDias(hasta, i - n + 1));
 }
 
+/** "sábado 28 de noviembre" */
+export function fechaLarga(fecha: Fecha): string {
+  const d = aDate(fecha);
+  return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`.toLowerCase();
+}
+
+/** "sáb" */
+export function diaCorto(fecha: Fecha): string {
+  return DIAS[aDate(fecha).getDay()].slice(0, 3).toLowerCase();
+}
+
 /** "Sábado 28 · Noviembre" */
 export function etiquetaFecha(fecha: Fecha): string {
   const d = aDate(fecha);
