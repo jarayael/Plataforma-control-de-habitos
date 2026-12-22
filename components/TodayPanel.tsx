@@ -3,7 +3,8 @@ import type { HabitoDeHoy } from "@/hooks/useHabits";
 import { animoNubi, fraseNubi } from "@/lib/mensajes";
 import type { Prefs } from "@/lib/tipos";
 import { HabitRow } from "./HabitRow";
-import { Nubi } from "./Nubi";
+import { PANEL } from "./AppShell";
+import { PeekingNubi } from "./PeekingNubi";
 
 interface Props {
   habitos: HabitoDeHoy[];
@@ -21,24 +22,13 @@ export function TodayPanel({ habitos, hechos, prefs, onAlternar, onCorregir, onN
   return (
     <section
       aria-label="Panel de hoy"
-      className="relative flex flex-wrap gap-8 rounded-[28px] border-2 border-ink bg-card p-[clamp(20px,3vw,36px)] shadow-panel"
+      className={`${PANEL} gap-8`}
     >
-      {prefs.mostrarNubi && (
-        <>
-          <Nubi
-            pose="asomada"
-            mood={animoNubi(hechos, total)}
-            tono={prefs.tono}
-            className="absolute -top-[74px] left-[60px]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute -top-[62px] left-[186px] rounded-[14px_14px_14px_4px] border-2 border-ink bg-white px-3.5 py-1 font-hand text-[22px] leading-[1.2] font-bold whitespace-nowrap shadow-solid-sm"
-          >
-            {fraseNubi(hechos, total)}
-          </div>
-        </>
-      )}
+      <PeekingNubi
+        mood={animoNubi(hechos, total)}
+        frase={fraseNubi(hechos, total)}
+        prefs={prefs}
+      />
       <div className="flex min-w-0 flex-[1.6_1_460px] flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1">

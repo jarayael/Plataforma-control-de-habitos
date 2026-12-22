@@ -19,7 +19,7 @@ const ICONO_POR_CATEGORIA: Record<Categoria, IconoHabito> = {
   descanso: "dormir",
 };
 
-const DIA_PERFECTO = "dia-perfecto";
+export const DIA_PERFECTO = "dia-perfecto";
 
 /** Resultado de una acción que puede entregar pines. */
 export interface Resultado {

@@ -1,7 +1,14 @@
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { EnlacePronto } from "./EnlacePronto";
 
 const ENLACE =
   "inline-flex min-h-11 items-center rounded-full px-[18px] text-[14px]";
+
+const PESTANAS = [
+  { texto: "Hoy", ruta: "/" },
+  { texto: "Mis pines", ruta: "/mis-pines" },
+];
 
 interface Props {
   inicial: string;
@@ -9,6 +16,7 @@ interface Props {
 }
 
 export function Header({ inicial, onAjustes }: Props) {
+  const rutaActual = usePathname();
   return (
     <header className="flex flex-wrap items-center justify-between gap-4 px-[clamp(16px,4vw,48px)] py-[22px]">
       <div className="font-serif text-[34px] leading-none text-white">
@@ -18,17 +26,22 @@ export function Header({ inicial, onAjustes }: Props) {
         aria-label="Principal"
         className="flex flex-wrap gap-1 rounded-full border border-white/30 bg-white/14 p-1"
       >
-        <EnlacePronto
-          aria-current="page"
-          className={`${ENLACE} bg-white font-semibold text-ink`}
-        >
-          Hoy
+        {PESTANAS.map(({ texto, ruta }) => {
+          const activa = ruta === rutaActual;
+          return (
+            <Link
+              key={ruta}
+              href={ruta}
+              aria-current={activa ? "page" : undefined}
+              className={`${ENLACE} ${activa ? "bg-white font-semibold text-ink" : "font-medium text-white"}`}
+            >
+              {texto}
+            </Link>
+          );
+        })}
+        <EnlacePronto className={`${ENLACE} font-medium text-white`}>
+          Estadísticas
         </EnlacePronto>
-        {["Mis pines", "Estadísticas"].map((texto) => (
-          <EnlacePronto key={texto} className={`${ENLACE} font-medium text-white`}>
-            {texto}
-          </EnlacePronto>
-        ))}
         <button
           type="button"
           aria-haspopup="dialog"

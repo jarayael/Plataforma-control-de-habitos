@@ -34,3 +34,16 @@ export function mensajeProgreso(hechos: number, total: number): string {
   if (hechos < total / 2) return "Buen comienzo, sigue así.";
   return "Vas por la mitad, la cajita está cerca.";
 }
+
+export function animoChaqueta(puestos: number, espacios: number): Animo {
+  if (puestos === espacios) return "feliz";
+  return puestos === 0 ? "curioso" : "normal";
+}
+
+export function fraseChaqueta(puestos: number, espacios: number): string {
+  const animo = animoChaqueta(puestos, espacios);
+  if (animo === "feliz") return "¡chaqueta llena!";
+  if (animo === "curioso") return "¿prendemos uno?";
+  const quedan = espacios - puestos;
+  return quedan === 1 ? "¡queda 1 espacio!" : `¡quedan ${quedan} espacios!`;
+}

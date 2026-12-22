@@ -1,8 +1,13 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { cargar, CLAVE, guardar, interpretar } from "@/lib/almacen";
-import { alternarEnChaqueta, cambiarModelo } from "@/lib/chaqueta";
+import {
+  alternarEnChaqueta,
+  cambiarModelo,
+  pinesPuestos,
+} from "@/lib/chaqueta";
+import { coleccion, masCercanos } from "@/lib/coleccion";
 import {
   abrirCajita,
   agregarHabito,
@@ -211,16 +216,26 @@ function vistaDe({ datos, hoy, hora }: Estado) {
     cajitaAbierta: cajitaAbierta(datos, hoy),
     nota: datos.notas[hoy] ?? "",
     prefs: datos.prefs,
+    inicial: datos.prefs.nombre.charAt(0).toUpperCase(),
+    coleccion: coleccion(datos, hoy),
+    cercanos: masCercanos(datos, hoy),
+    chaqueta: { modelo: datos.chaqueta.modelo, puestos: pinesPuestos(datos) },
   };
+}
+
+export type Vista = ReturnType<typeof vistaDe>;
+
+/** La vista del último estado, compartida por todos los que usan el hook. */
+let ultima: { estado: Estado; vista: Vista } | null = null;
+
+function vistaActual(): Vista | null {
+  if (!estado) return null;
+  if (ultima?.estado !== estado) ultima = { estado, vista: vistaDe(estado) };
+  return ultima.vista;
 }
 
 /** `vista` es null hasta que se leen los datos del navegador. */
 export function useHabits() {
-  const actual = useSyncExternalStore(
-    suscribir,
-    () => estado,
-    () => null,
-  );
-  const vista = useMemo(() => (actual ? vistaDe(actual) : null), [actual]);
+  const vista = useSyncExternalStore(suscribir, vistaActual, () => null);
   return { vista, ...acciones };
 }

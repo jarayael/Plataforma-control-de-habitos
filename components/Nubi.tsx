@@ -1,7 +1,8 @@
 import { useId } from "react";
+import { ICONOS } from "@/lib/pines";
 import type { Animo, Tono } from "@/lib/tipos";
 
-export type Pose = "asomada" | "cajita" | "nota" | "durmiendo";
+export type Pose = "asomada" | "cajita" | "nota" | "pin" | "durmiendo";
 
 interface Props {
   pose: Pose;
@@ -155,8 +156,16 @@ export function Nubi({ pose, mood = "normal", tono = "atardecer", className }: P
         </svg>
       );
     case "nota":
+    case "pin":
       return (
-        <svg width="80" height="85" viewBox="0 0 90 96" aria-hidden="true" className={className}>
+        <svg
+          width={pose === "pin" ? 104 : 80}
+          height={pose === "pin" ? 111 : 85}
+         
+          viewBox="0 0 90 96"
+          aria-hidden="true"
+          className={className}
+        >
           {defs}
           <g transform="translate(2 18) scale(0.72)">
             {cuerpo}
@@ -170,6 +179,14 @@ export function Nubi({ pose, mood = "normal", tono = "atardecer", className }: P
               />
             </g>
           </g>
+          {pose === "pin" ? (
+            <g transform="translate(52 22) scale(0.46)" stroke={INK} strokeLinejoin="round">
+              <circle cx="43" cy="44" r="30" fill={INK} stroke="none" />
+              <circle cx="40" cy="40" r="30" fill="#D9A21B" strokeWidth="4" />
+              <circle cx="40" cy="40" r="23" fill="#F6CF55" stroke="none" />
+              <path d={ICONOS.estrella} fill="#FFFFFF" strokeWidth="3" />
+            </g>
+          ) : (
           <g transform="translate(70 56) rotate(28)">
             <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">
               <path d="M-5 -26 H5 V14 H-5 Z" fill="#FFD35C" />
@@ -178,6 +195,7 @@ export function Nubi({ pose, mood = "normal", tono = "atardecer", className }: P
             </g>
             <path d="M-1.6 -32.8 L0 -36 L1.6 -32.8 Z" fill={INK} />
           </g>
+          )}
           {patita(67, 61, 6)}
         </svg>
       );

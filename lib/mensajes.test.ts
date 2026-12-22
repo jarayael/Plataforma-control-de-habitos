@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  animoChaqueta,
   animoNubi,
+  fraseChaqueta,
   fraseNubi,
   mensajeProgreso,
   porcentaje,
@@ -36,4 +38,14 @@ describe("según el progreso", () => {
     expect(porcentaje(1, 6)).toBe(17);
     expect(porcentaje(0, 0)).toBe(0);
   });
+});
+
+it.each([
+  [0, "curioso", "¿prendemos uno?"],
+  [1, "normal", "¡quedan 7 espacios!"],
+  [7, "normal", "¡queda 1 espacio!"],
+  [8, "feliz", "¡chaqueta llena!"],
+])("con %i pines puestos: %s, %s", (puestos, animo, frase) => {
+  expect(animoChaqueta(puestos, 8)).toBe(animo);
+  expect(fraseChaqueta(puestos, 8)).toBe(frase);
 });
