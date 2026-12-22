@@ -1,5 +1,5 @@
+import Link from "next/link";
 import type { Pin } from "@/lib/tipos";
-import { EnlacePronto } from "./EnlacePronto";
 import { PinBadge } from "./PinBadge";
 
 /** Posiciones del abanico, de izquierda (el más nuevo) a derecha. */
@@ -38,9 +38,11 @@ export function RecentPins({ pines }: { pines: Pin[] }) {
           </div>
         ))}
       </div>
-      <EnlacePronto className="inline-flex min-h-12 items-center self-start rounded-full border-2 border-ink bg-card px-5 text-[14px] font-semibold shadow-solid-sm hover:text-coral-dark">
+      <Link
+        href="/mis-pines"
+        className="inline-flex min-h-12 items-center self-start rounded-full border-2 border-ink bg-card px-5 text-[14px] font-semibold shadow-solid-sm hover:text-coral-dark">
         Ver mi chaqueta →
-      </EnlacePronto>
+      </Link>
     </section>
   );
 }

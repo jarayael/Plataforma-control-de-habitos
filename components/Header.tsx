@@ -51,12 +51,13 @@ export function Header({ inicial, onAjustes }: Props) {
           Ajustes
         </button>
       </nav>
-      <EnlacePronto
+      <Link
+        href="/mis-pines"
         aria-label="Tu perfil"
         className="flex size-11 items-center justify-center rounded-full border-2 border-white bg-peach font-serif text-[24px] text-ink"
       >
         {inicial}
-      </EnlacePronto>
+      </Link>
     </header>
   );
 }
