@@ -97,7 +97,7 @@ Pantallas **Hoy** y **Mis pines**, y la **celebración** al ganar un pin · esti
 5. **Fila inferior:**
    - **Pines recientes:** 5 pines de 84px, en cajas de 104px, en abanico (left 0/18/36/54/72%, top 44/18/4/18/44px, rotación −16/−8/0/8/16°) y un botón "Ver mi chaqueta →".
    - **Últimas 12 semanas:** heatmap de 12×7 con celdas de 24px, gap de 6px y radio de 5px.
-6. **Responsive:** todo usa `flex-wrap`. En móvil (390px) las columnas se apilan y el heatmap hace scroll horizontal.
+6. **Responsive:** todo usa `flex-wrap`. En móvil (390px) las columnas se apilan. Bajo 600px el encabezado tiene dos filas: el logo a la izquierda y la inicial a la derecha, y debajo el menú a todo el ancho con las 4 pestañas en una sola línea. Las celdas del heatmap se achican (24px como máximo) para que las 12 semanas quepan sin scroll horizontal.
 
 ### Estados de la fila de hábito
 

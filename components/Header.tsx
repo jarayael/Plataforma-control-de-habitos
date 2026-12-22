@@ -3,7 +3,7 @@ import { usePathname } from "next/navigation";
 import { EnlacePronto } from "./EnlacePronto";
 
 const ENLACE =
-  "inline-flex min-h-11 items-center rounded-full px-[18px] text-[14px]";
+  "inline-flex min-h-11 items-center justify-center rounded-full px-[18px] text-[14px] whitespace-nowrap max-[600px]:flex-auto max-[600px]:px-2 max-[600px]:text-[13px]";
 
 const PESTANAS = [
   { texto: "Hoy", ruta: "/" },
@@ -24,7 +24,7 @@ export function Header({ inicial, onAjustes }: Props) {
       </div>
       <nav
         aria-label="Principal"
-        className="flex flex-wrap gap-1 rounded-full border border-white/30 bg-white/14 p-1"
+        className="flex gap-1 rounded-full border border-white/30 bg-white/14 p-1 max-[600px]:order-last max-[600px]:w-full"
       >
         {PESTANAS.map(({ texto, ruta }) => {
           const activa = ruta === rutaActual;

@@ -33,20 +33,18 @@ export function Heatmap({ celdas, prefs }: { celdas: Celda[]; prefs: Prefs }) {
           más
         </div>
       </div>
-      <div className="overflow-x-auto" tabIndex={0} role="group" aria-label="Mapa de actividad">
-        <div
-          role="img"
-          aria-label={`Cumpliste al menos un hábito en ${activos} de los últimos ${celdas.length} días`}
-          className="grid grid-flow-col grid-cols-[repeat(12,24px)] grid-rows-[repeat(7,24px)] gap-1.5"
-        >
-          {celdas.map((c) => (
-            <span
-              key={c.fecha}
-              title={`${etiquetaFecha(c.fecha)}: ${c.hechos} de ${c.total}`}
-              className={`rounded-[5px] border border-lilac-200 ${COLOR[c.nivel]}`}
-            />
-          ))}
-        </div>
+      <div
+        role="img"
+        aria-label={`Cumpliste al menos un hábito en ${activos} de los últimos ${celdas.length} días`}
+        className="grid grid-flow-col grid-cols-[repeat(12,minmax(0,24px))] grid-rows-[repeat(7,auto)] gap-1.5"
+      >
+        {celdas.map((c) => (
+          <span
+            key={c.fecha}
+            title={`${etiquetaFecha(c.fecha)}: ${c.hechos} de ${c.total}`}
+            className={`aspect-square rounded-[5px] border border-lilac-200 ${COLOR[c.nivel]}`}
+          />
+        ))}
       </div>
     </section>
   );
